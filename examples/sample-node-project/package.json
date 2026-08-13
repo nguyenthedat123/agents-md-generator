@@ -1,0 +1,18 @@
+{
+  "name": "sample-node-project",
+  "version": "1.0.0",
+  "description": "A tiny example Express API used to demonstrate agents-md-generator.",
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "node --test test/",
+    "lint": "eslint .",
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  },
+  "license": "MIT"
+}

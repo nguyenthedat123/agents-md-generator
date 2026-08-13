@@ -1,0 +1,36 @@
+{
+  "name": "agents-md-generator",
+  "version": "0.1.0",
+  "description": "Scan a repository and generate an AGENTS.md file describing it for AI coding agents (Codex, Claude, Cursor, etc.).",
+  "type": "module",
+  "main": "src/scanner.js",
+  "bin": {
+    "agentsmd": "./bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node bin/cli.js",
+    "test": "node --test test/"
+  },
+  "keywords": [
+    "agents.md",
+    "ai-agents",
+    "codex",
+    "openai",
+    "developer-tools",
+    "cli",
+    "generator"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0"
+  }
+}

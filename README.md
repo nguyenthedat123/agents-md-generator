@@ -1,0 +1,172 @@
+# agents-md-generator
+
+Scan a repository and generate an [`AGENTS.md`](https://agents.md) file — a
+short, structured brief that gives AI coding agents (Codex, Claude Code,
+Cursor, etc.) the context they need: what the project does, how to build/
+test/lint it, how it's organized, and rules to follow while working in it.
+
+No API key required. Point it at a repo, get a Markdown file. Optionally
+pass `--ai` to have OpenAI polish the wording while keeping every detected
+command and path exactly as-is.
+
+## Why
+
+Most repos don't have an `AGENTS.md`, and writing one by hand means digging
+through `package.json`/`pyproject.toml`/`Cargo.toml`, `README.md`, CI
+workflows, and the directory layout. This tool automates that first pass so
+you can review and tweak instead of starting from a blank page.
+
+## Supported ecosystems
+
+| Ecosystem | Detected from |
+| --- | --- |
+| Node.js / JavaScript / TypeScript | `package.json` (+ lockfiles for package manager, `tsconfig.json`) |
+| Python | `pyproject.toml` (Poetry/PDM), `requirements.txt`, `setup.py`, `Pipfile` |
+| Rust | `Cargo.toml` |
+| Go | `go.mod` |
+
+Anything else still gets a usable `AGENTS.md` scaffold from `README.md`,
+`LICENSE`, directory layout, and CI workflows — just with fewer
+auto-detected commands.
+
+## Installation
+
+```bash
+git clone https://github.com/<you>/agents-md-generator.git
+cd agents-md-generator
+npm install
+npm link   # optional: makes `agentsmd` available globally
+```
+
+Requires Node.js 18+.
+
+## Usage
+
+```bash
+# Generate AGENTS.md in the current directory
+agentsmd
+
+# Target another project
+agentsmd ../some-other-repo
+
+# Preview without writing a file
+agentsmd --dry-run
+
+# Overwrite an existing AGENTS.md
+agentsmd --force
+
+# Polish the wording with OpenAI (requires OPENAI_API_KEY)
+OPENAI_API_KEY=sk-... agentsmd --ai
+```
+
+Without `npm link`, run it directly with `node bin/cli.js [path] [options]`
+from inside this repo, or via `npx` once published to npm.
+
+### Options
+
+| Flag | Description |
+| --- | --- |
+| `[path]` | Project root to scan (defaults to `.`) |
+| `-f, --force` | Overwrite an existing `AGENTS.md` |
+| `--dry-run` | Print to stdout instead of writing a file |
+| `--ai` | Polish the draft using the OpenAI API |
+| `--model <model>` | Model to use with `--ai` (default `gpt-4o-mini`) |
+
+## Example
+
+Running `agentsmd --dry-run` against
+[`examples/sample-node-project`](./examples/sample-node-project) (a small
+Express app with a lint/build/test script and a GitHub Actions workflow)
+produces:
+
+```markdown
+# AGENTS.md
+
+## Project Overview
+
+A tiny example Express API used to demonstrate agents-md-generator.
+
+- **Primary language(s):** JavaScript
+- **Ecosystem:** node
+- **Package manager:** npm
+- **Frameworks/libraries:** Express, ESLint
+- **License:** MIT
+
+## Setup
+```bash
+npm install
+```
+
+## Common Commands
+| Task | Command |
+| --- | --- |
+| Build | `npm run build` |
+| Test | `npm run test` |
+| Lint | `npm run lint` |
+| Run locally | `npm run start` |
+
+## Project Structure
+- `.github/` — GitHub configuration and CI workflows
+- `src/` — Application source code
+- `test/` — Test suite
+
+## Continuous Integration
+This project uses GitHub Actions. Workflow files:
+- `.github/workflows/ci.yml`
+
+## Notes for AI Agents
+- Run `npm run test` after making changes and before proposing a fix.
+- Run `npm run lint` to check code style before committing.
+- Run `npm run build` to confirm the project still builds.
+- Keep changes minimal and consistent with the existing code style.
+- Do not commit generated/build artifacts (see ignored directories such as `node_modules`, `dist`, `build`, `target`).
+
+---
+_This file was scaffolded by agents-md-generator — edit freely to add project-specific context._
+```
+
+Try it yourself:
+
+```bash
+node bin/cli.js examples/sample-node-project --dry-run
+node bin/cli.js examples/sample-python-project --dry-run
+```
+
+## How it works
+
+1. **Detect the ecosystem** by looking for `package.json`, `pyproject.toml`/
+   `requirements.txt`/`setup.py`/`Pipfile`, `Cargo.toml`, or `go.mod`.
+2. **Extract metadata**: name, description, package manager, build/test/
+   lint commands, and detected frameworks/tools.
+3. **Read the repo shape**: top-level directories (with a best guess at
+   their purpose), `README.md` description as a fallback, `LICENSE`, and
+   `.github/workflows/*`.
+4. **Render Markdown** deterministically from that metadata.
+5. **(Optional) Polish with AI**: send the draft + metadata to the OpenAI
+   API and ask it to improve the prose without changing any commands or
+   paths.
+
+## Development
+
+```bash
+npm install
+npm test
+```
+
+Tests use Node's built-in test runner (`node --test`) against fixture
+projects in [`examples/`](./examples) — no extra test framework required.
+
+## Roadmap ideas
+
+- Ruby (`Gemfile`), PHP (`composer.json`), Java/Kotlin (`pom.xml`,
+  `build.gradle`) detectors
+- Monorepo awareness (multiple `package.json`/`Cargo.toml` in sub-packages)
+- `--check` mode for CI that fails if `AGENTS.md` is out of date
+
+Contributions welcome — this project intentionally keeps runtime
+dependencies to a minimum (just [`commander`](https://www.npmjs.com/package/commander))
+so it stays easy to audit and easy to add a new ecosystem detector.
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
