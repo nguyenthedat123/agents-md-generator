@@ -1,6 +1,6 @@
 {
   "name": "agents-md-generator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Scan a repository and generate an AGENTS.md file describing it for AI coding agents (Codex, Claude, Cursor, etc.).",
   "type": "module",
   "main": "src/scanner.js",

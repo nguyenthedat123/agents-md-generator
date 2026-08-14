@@ -5,23 +5,43 @@ import { scanProject } from '../src/scanner.js';
 import { buildTemplate } from '../src/template.js';
 import { enhanceWithAI } from '../src/ai.js';
 import { writeOutput } from '../src/writer.js';
+import { computeMetadataHash, buildMarker } from '../src/hash.js';
+import { checkUpToDate } from '../src/check.js';
 
 const program = new Command();
 
 program
   .name('agentsmd')
   .description('Scan a repository and generate an AGENTS.md file describing it for AI coding agents.')
-  .version('0.1.0')
+  .version('0.2.0')
   .argument('[path]', 'Path to the project root', '.')
   .option('-f, --force', 'Overwrite an existing AGENTS.md')
   .option('--dry-run', 'Print the generated content instead of writing a file')
   .option('--ai', 'Polish the output using the OpenAI API (requires OPENAI_API_KEY)')
   .option('--model <model>', 'OpenAI model to use with --ai', 'gpt-4o-mini')
+  .option(
+    '--check',
+    'Check that AGENTS.md is up to date instead of writing (useful in CI); exits non-zero if it is missing or stale',
+  )
   .action(async (targetPath, options) => {
     const root = path.resolve(process.cwd(), targetPath);
 
     try {
       const metadata = await scanProject(root);
+      const hash = computeMetadataHash(metadata);
+
+      if (options.check) {
+        const result = await checkUpToDate(root, hash);
+        if (!result.upToDate) {
+          console.error(`[agentsmd] ${result.reason}`);
+          console.error('Run `agentsmd --force` to regenerate it.');
+          process.exitCode = 1;
+          return;
+        }
+        console.log(`AGENTS.md is up to date at ${path.join(root, 'AGENTS.md')}`);
+        return;
+      }
+
       let content = buildTemplate(metadata);
 
       if (options.ai) {
@@ -32,7 +52,8 @@ program
         }
       }
 
-      await writeOutput(root, content, options);
+      const finalContent = `${content.trimEnd()}\n\n${buildMarker(hash)}\n`;
+      await writeOutput(root, finalContent, options);
     } catch (err) {
       console.error(`[agentsmd] Failed to generate AGENTS.md: ${err.message}`);
       process.exitCode = 1;
