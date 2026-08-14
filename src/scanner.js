@@ -4,6 +4,9 @@ import { detectNode } from './detectors/node.js';
 import { detectPython } from './detectors/python.js';
 import { detectRust } from './detectors/rust.js';
 import { detectGo } from './detectors/go.js';
+import { detectRuby } from './detectors/ruby.js';
+import { detectPHP } from './detectors/php.js';
+import { detectJava } from './detectors/java.js';
 import { detectGeneric } from './detectors/generic.js';
 import { IGNORED_DIRS, DIRECTORY_PURPOSES } from './constants.js';
 
@@ -106,7 +109,7 @@ async function detectCI(root) {
  * @param {string} root Absolute path to the project root.
  */
 export async function scanProject(root) {
-  const detectors = [detectNode, detectPython, detectRust, detectGo];
+  const detectors = [detectNode, detectPython, detectRust, detectGo, detectRuby, detectPHP, detectJava];
   let detected = null;
   for (const detector of detectors) {
     detected = await detector(root);

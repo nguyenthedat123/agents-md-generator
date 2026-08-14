@@ -26,6 +26,9 @@ you can review and tweak instead of starting from a blank page.
 | Python | `pyproject.toml` (Poetry/PDM), `requirements.txt`, `setup.py`, `Pipfile` |
 | Rust | `Cargo.toml` |
 | Go | `go.mod` |
+| Ruby | `Gemfile` (+ a sibling `.gemspec` for name/description/license) |
+| PHP | `composer.json` |
+| Java / Kotlin | `pom.xml` (Maven) or `build.gradle` / `build.gradle.kts` (Gradle) |
 
 See [`examples/`](./examples) for a fixture project per ecosystem — run
 `node bin/cli.js examples/sample-<ecosystem>-project --dry-run` to see the
@@ -166,8 +169,6 @@ CI runs the same suite on Node 18, 20, and 22 (see
 
 ## Roadmap ideas
 
-- Ruby (`Gemfile`), PHP (`composer.json`), Java/Kotlin (`pom.xml`,
-  `build.gradle`) detectors
 - Monorepo awareness (multiple `package.json`/`Cargo.toml` in sub-packages,
   npm/pnpm/yarn workspaces)
 - `--check` mode for CI that fails if `AGENTS.md` is out of date
