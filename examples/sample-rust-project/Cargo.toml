@@ -1,0 +1,8 @@
+[package]
+name = "sample-rust-project"
+version = "0.1.0"
+description = "A tiny example CLI used to demonstrate agents-md-generator."
+license = "MIT"
+edition = "2021"
+
+[dependencies]

@@ -1,5 +1,7 @@
 # agents-md-generator
 
+![CI](https://github.com/nguyenthedat123/agents-md-generator/actions/workflows/ci.yml/badge.svg)
+
 Scan a repository and generate an [`AGENTS.md`](https://agents.md) file — a
 short, structured brief that gives AI coding agents (Codex, Claude Code,
 Cursor, etc.) the context they need: what the project does, how to build/
@@ -24,6 +26,10 @@ you can review and tweak instead of starting from a blank page.
 | Python | `pyproject.toml` (Poetry/PDM), `requirements.txt`, `setup.py`, `Pipfile` |
 | Rust | `Cargo.toml` |
 | Go | `go.mod` |
+
+See [`examples/`](./examples) for a fixture project per ecosystem — run
+`node bin/cli.js examples/sample-<ecosystem>-project --dry-run` to see the
+generated output for each.
 
 Anything else still gets a usable `AGENTS.md` scaffold from `README.md`,
 `LICENSE`, directory layout, and CI workflows — just with fewer
@@ -155,15 +161,20 @@ npm test
 
 Tests use Node's built-in test runner (`node --test`) against fixture
 projects in [`examples/`](./examples) — no extra test framework required.
+CI runs the same suite on Node 18, 20, and 22 (see
+[`.github/workflows/ci.yml`](./.github/workflows/ci.yml)).
 
 ## Roadmap ideas
 
 - Ruby (`Gemfile`), PHP (`composer.json`), Java/Kotlin (`pom.xml`,
   `build.gradle`) detectors
-- Monorepo awareness (multiple `package.json`/`Cargo.toml` in sub-packages)
+- Monorepo awareness (multiple `package.json`/`Cargo.toml` in sub-packages,
+  npm/pnpm/yarn workspaces)
 - `--check` mode for CI that fails if `AGENTS.md` is out of date
+- Publish to npm so it can be run via `npx agents-md-generator`
 
-Contributions welcome — this project intentionally keeps runtime
+See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for how to add a new ecosystem
+detector. Contributions welcome — this project intentionally keeps runtime
 dependencies to a minimum (just [`commander`](https://www.npmjs.com/package/commander))
 so it stays easy to audit and easy to add a new ecosystem detector.
 
