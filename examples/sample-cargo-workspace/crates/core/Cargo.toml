@@ -1,0 +1,5 @@
+[package]
+name = "sample-core"
+version = "0.1.0"
+description = "Core crate for the sample Cargo workspace."
+edition = "2021"

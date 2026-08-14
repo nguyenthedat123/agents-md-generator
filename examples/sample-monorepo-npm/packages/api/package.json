@@ -1,0 +1,5 @@
+{
+  "name": "@sample/api",
+  "version": "1.0.0",
+  "description": "HTTP API package."
+}

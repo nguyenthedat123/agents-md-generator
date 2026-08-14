@@ -1,0 +1,12 @@
+{
+  "name": "sample-monorepo",
+  "version": "1.0.0",
+  "description": "A tiny example npm workspaces monorepo used to demonstrate agents-md-generator.",
+  "private": true,
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "license": "MIT"
+}

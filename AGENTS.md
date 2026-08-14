@@ -39,4 +39,4 @@ This project uses GitHub Actions. Workflow files:
 ---
 _This file was scaffolded by [agents-md-generator](https://github.com/) — edit freely to add project-specific context._
 
-<!-- agents-md-generator:hash:f15c9476b5c9cd77 -->
+<!-- agents-md-generator:hash:f0c9eaa0aff2659f -->

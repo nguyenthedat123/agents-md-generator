@@ -8,6 +8,7 @@ import { detectRuby } from './detectors/ruby.js';
 import { detectPHP } from './detectors/php.js';
 import { detectJava } from './detectors/java.js';
 import { detectGeneric } from './detectors/generic.js';
+import { detectWorkspaces } from './workspace.js';
 import { IGNORED_DIRS, DIRECTORY_PURPOSES } from './constants.js';
 
 async function pathExists(target) {
@@ -122,6 +123,7 @@ export async function scanProject(root) {
   const license = detected.license ?? (await findLicense(root));
   const directories = await listTopLevelDirectories(root);
   const ciWorkflows = await detectCI(root);
+  const workspace = await detectWorkspaces(root);
 
   return {
     ...detected,
@@ -130,6 +132,7 @@ export async function scanProject(root) {
     license,
     directories,
     ciWorkflows,
+    workspace,
     hasGit: await pathExists(path.join(root, '.git')),
   };
 }

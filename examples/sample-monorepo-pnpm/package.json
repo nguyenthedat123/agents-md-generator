@@ -1,0 +1,7 @@
+{
+  "name": "sample-pnpm-monorepo",
+  "version": "1.0.0",
+  "description": "A tiny example pnpm workspaces monorepo used to demonstrate agents-md-generator.",
+  "private": true,
+  "license": "MIT"
+}

@@ -38,6 +38,18 @@ Anything else still gets a usable `AGENTS.md` scaffold from `README.md`,
 `LICENSE`, directory layout, and CI workflows — just with fewer
 auto-detected commands.
 
+### Monorepos / workspaces
+
+If the project root declares **npm/Yarn workspaces** (`package.json`
+`"workspaces"`), **pnpm workspaces** (`pnpm-workspace.yaml`), or a **Cargo
+workspace** (`Cargo.toml` `[workspace]` with `members = [...]`), the
+generated `AGENTS.md` includes a `## Workspace` table listing every
+resolved package/crate with its path and description, plus a note telling
+agents to scope changes to the relevant package. See
+[`examples/sample-monorepo-npm`](./examples/sample-monorepo-npm),
+[`examples/sample-monorepo-pnpm`](./examples/sample-monorepo-pnpm), and
+[`examples/sample-cargo-workspace`](./examples/sample-cargo-workspace).
+
 ## Installation
 
 ```bash
@@ -207,9 +219,9 @@ CI runs the same suite on Node 18, 20, and 22 (see
 
 ## Roadmap ideas
 
-- Monorepo awareness (multiple `package.json`/`Cargo.toml` in sub-packages,
-  npm/pnpm/yarn workspaces)
 - Publish to npm so it can be run via `npx agents-md-generator`
+- Deeper per-package analysis in monorepos (detect each package's own
+  frameworks/build tooling, not just name/path/description)
 
 See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for how to add a new ecosystem
 detector. Contributions welcome — this project intentionally keeps runtime

@@ -5,6 +5,13 @@ const COMMAND_LABELS = {
   dev: 'Run locally',
 };
 
+const WORKSPACE_TOOL_LABELS = {
+  'npm-workspaces': 'npm workspaces',
+  'yarn-workspaces': 'Yarn workspaces',
+  'pnpm-workspaces': 'pnpm workspaces',
+  'cargo-workspace': 'a Cargo workspace',
+};
+
 function formatCommandsTable(scripts) {
   const rows = [];
   for (const [key, label] of Object.entries(COMMAND_LABELS)) {
@@ -19,6 +26,22 @@ function formatDirectories(directories) {
   return directories
     .map((dir) => `- \`${dir.name}/\`${dir.purpose ? ` — ${dir.purpose}` : ''}`)
     .join('\n');
+}
+
+function formatWorkspace(workspace) {
+  if (!workspace || !workspace.packages.length) return null;
+  const label = WORKSPACE_TOOL_LABELS[workspace.tool] ?? workspace.tool;
+  const count = workspace.packages.length;
+  const rows = workspace.packages.map(
+    (pkg) => `| \`${pkg.name}\` | \`${pkg.path}/\` | ${pkg.description ?? '—'} |`,
+  );
+  return [
+    `This is a monorepo managed with **${label}** (${count} package${count === 1 ? '' : 's'}):`,
+    '',
+    '| Package | Path | Description |',
+    '| --- | --- | --- |',
+    ...rows,
+  ].join('\n');
 }
 
 /**
@@ -38,6 +61,7 @@ export function buildTemplate(metadata) {
     license,
     directories,
     ciWorkflows,
+    workspace,
   } = metadata;
 
   const sections = [];
@@ -60,6 +84,11 @@ export function buildTemplate(metadata) {
   if (frameworks.length) overviewFacts.push(`- **Frameworks/libraries:** ${frameworks.join(', ')}`);
   if (license) overviewFacts.push(`- **License:** ${license}`);
   if (overviewFacts.length) sections.push(overviewFacts.join('\n'));
+
+  const workspaceSection = formatWorkspace(workspace);
+  if (workspaceSection) {
+    sections.push(`## Workspace\n${workspaceSection}`);
+  }
 
   if (installCommand) {
     sections.push(`## Setup\n\`\`\`bash\n${installCommand}\n\`\`\``);
@@ -91,6 +120,11 @@ export function buildTemplate(metadata) {
   agentNotes.push(
     '- Do not commit generated/build artifacts (see ignored directories such as `node_modules`, `dist`, `build`, `target`).',
   );
+  if (workspaceSection) {
+    agentNotes.push(
+      '- This is a monorepo: scope changes to the relevant package(s) listed above rather than editing across all of them unless the task requires it.',
+    );
+  }
   sections.push(`## Notes for AI Agents\n${agentNotes.join('\n')}`);
 
   sections.push(
