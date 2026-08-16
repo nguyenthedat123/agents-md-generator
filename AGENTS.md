@@ -30,6 +30,7 @@ npm install
 ## Continuous Integration
 This project uses GitHub Actions. Workflow files:
 - `.github/workflows/ci.yml`
+- `.github/workflows/publish.yml`
 
 ## Notes for AI Agents
 - Run `npm run test` after making changes and before proposing a fix.
@@ -39,4 +40,4 @@ This project uses GitHub Actions. Workflow files:
 ---
 _This file was scaffolded by [agents-md-generator](https://github.com/) — edit freely to add project-specific context._
 
-<!-- agents-md-generator:hash:f0c9eaa0aff2659f -->
+<!-- agents-md-generator:hash:b738a1cd3c93f1a8 -->

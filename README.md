@@ -1,6 +1,7 @@
 # agents-md-generator
 
 ![CI](https://github.com/nguyenthedat123/agents-md-generator/actions/workflows/ci.yml/badge.svg)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
 Scan a repository and generate an [`AGENTS.md`](https://agents.md) file — a
 short, structured brief that gives AI coding agents (Codex, Claude Code,
@@ -217,16 +218,28 @@ projects in [`examples/`](./examples) — no extra test framework required.
 CI runs the same suite on Node 18, 20, and 22 (see
 [`.github/workflows/ci.yml`](./.github/workflows/ci.yml)).
 
+## Releasing
+
+[`.github/workflows/publish.yml`](./.github/workflows/publish.yml) publishes
+to npm whenever a `v*` tag is pushed, once a repository secret named
+`NPM_TOKEN` (an npm automation token) is configured. It hasn't been
+published yet, so for now, install from source (see
+[Installation](#installation)).
+
 ## Roadmap ideas
 
-- Publish to npm so it can be run via `npx agents-md-generator`
 - Deeper per-package analysis in monorepos (detect each package's own
   frameworks/build tooling, not just name/path/description)
+- Richer `--check` output (show which specific fields drifted, not just
+  "out of date")
 
 See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for how to add a new ecosystem
 detector. Contributions welcome — this project intentionally keeps runtime
 dependencies to a minimum (just [`commander`](https://www.npmjs.com/package/commander))
 so it stays easy to audit and easy to add a new ecosystem detector.
+
+Please also see the [Code of Conduct](./CODE_OF_CONDUCT.md) and
+[Security Policy](./SECURITY.md).
 
 ## License
 

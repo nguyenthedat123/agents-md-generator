@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an ecosystem detector, flag, or other improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: >-
+        If this is a new ecosystem detector, please link to an example
+        manifest file (e.g. a Gemfile, composer.json) and note the
+        conventional build/test/lint commands for it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

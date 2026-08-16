@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { Command } from 'commander';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { scanProject } from '../src/scanner.js';
 import { buildTemplate } from '../src/template.js';
@@ -27,6 +28,13 @@ program
     const root = path.resolve(process.cwd(), targetPath);
 
     try {
+      const stats = await fs.stat(root).catch(() => null);
+      if (!stats || !stats.isDirectory()) {
+        console.error(`[agentsmd] "${root}" is not a directory or does not exist.`);
+        process.exitCode = 1;
+        return;
+      }
+
       const metadata = await scanProject(root);
       const hash = computeMetadataHash(metadata);
 
