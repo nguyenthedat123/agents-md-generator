@@ -1,5 +1,12 @@
 {
   "name": "@sample/web",
   "version": "1.0.0",
-  "description": "Frontend web package."
+  "description": "Frontend web package.",
+  "dependencies": {
+    "react": "^18.3.1"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite"
+  }
 }

@@ -3,3 +3,7 @@ name = "sample-cli"
 version = "0.1.0"
 description = "CLI crate for the sample Cargo workspace."
 edition = "2021"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+sample-core = { path = "../core" }

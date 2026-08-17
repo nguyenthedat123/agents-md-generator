@@ -1,5 +1,8 @@
 {
   "name": "@sample/cli",
   "version": "1.0.0",
-  "description": "CLI application package."
+  "description": "CLI application package.",
+  "scripts": {
+    "build": "tsc"
+  }
 }

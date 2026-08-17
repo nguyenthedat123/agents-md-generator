@@ -28,18 +28,27 @@ function formatDirectories(directories) {
     .join('\n');
 }
 
+function formatPackageDetails(pkg) {
+  const parts = [];
+  if (pkg.kind) parts.push(pkg.kind);
+  if (pkg.frameworks?.length) parts.push(pkg.frameworks.join(', '));
+  if (pkg.scripts?.length) parts.push(`scripts: ${pkg.scripts.join(', ')}`);
+  return parts.length ? parts.join(' · ') : '—';
+}
+
 function formatWorkspace(workspace) {
   if (!workspace || !workspace.packages.length) return null;
   const label = WORKSPACE_TOOL_LABELS[workspace.tool] ?? workspace.tool;
   const count = workspace.packages.length;
   const rows = workspace.packages.map(
-    (pkg) => `| \`${pkg.name}\` | \`${pkg.path}/\` | ${pkg.description ?? '—'} |`,
+    (pkg) =>
+      `| \`${pkg.name}\` | \`${pkg.path}/\` | ${pkg.description ?? '—'} | ${formatPackageDetails(pkg)} |`,
   );
   return [
     `This is a monorepo managed with **${label}** (${count} package${count === 1 ? '' : 's'}):`,
     '',
-    '| Package | Path | Description |',
-    '| --- | --- | --- |',
+    '| Package | Path | Description | Details |',
+    '| --- | --- | --- | --- |',
     ...rows,
   ].join('\n');
 }

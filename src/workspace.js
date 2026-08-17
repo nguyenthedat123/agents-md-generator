@@ -1,5 +1,17 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { FRAMEWORK_HINTS } from './constants.js';
+
+const RUST_FRAMEWORK_HINTS = {
+  'actix-web': 'Actix Web',
+  axum: 'Axum',
+  rocket: 'Rocket',
+  tokio: 'Tokio',
+  clap: 'clap',
+  serde: 'serde',
+};
+
+const NODE_SCRIPT_KEYS = ['build', 'test', 'lint', 'dev', 'start'];
 
 async function pathExists(target) {
   try {
@@ -111,12 +123,29 @@ async function getNodeWorkspacePatterns(root) {
   return null;
 }
 
+/**
+ * Reads a Node workspace member's own package.json for a richer summary:
+ * which detected frameworks/tools it uses, and which of the common script
+ * names (build/test/lint/dev/start) it defines.
+ */
 async function readPackageInfo(root, relPath) {
   const pkg = await readJSON(path.join(root, relPath, 'package.json'));
+  const deps = { ...pkg?.dependencies, ...pkg?.devDependencies };
+  const frameworks = [
+    ...new Set(
+      Object.keys(deps)
+        .filter((dep) => FRAMEWORK_HINTS[dep])
+        .map((dep) => FRAMEWORK_HINTS[dep]),
+    ),
+  ];
+  const scripts = Object.keys(pkg?.scripts ?? {}).filter((name) => NODE_SCRIPT_KEYS.includes(name));
+
   return {
     path: relPath,
     name: pkg?.name ?? relPath,
     description: pkg?.description ?? null,
+    frameworks,
+    scripts,
   };
 }
 
@@ -131,12 +160,36 @@ async function getCargoWorkspaceMembers(root) {
   return patterns.length ? patterns : null;
 }
 
+function detectRustFrameworks(text) {
+  return Object.entries(RUST_FRAMEWORK_HINTS)
+    .filter(([dep]) => new RegExp(`^${dep}\\s*=`, 'm').test(text))
+    .map(([, label]) => label);
+}
+
+async function detectCrateKind(root, relPath) {
+  const hasMain = await pathExists(path.join(root, relPath, 'src', 'main.rs'));
+  const hasLib = await pathExists(path.join(root, relPath, 'src', 'lib.rs'));
+  if (hasMain && hasLib) return 'binary + library';
+  if (hasMain) return 'binary';
+  if (hasLib) return 'library';
+  return null;
+}
+
+/**
+ * Reads a Cargo workspace member's own Cargo.toml for a richer summary:
+ * detected framework/runtime dependencies, and whether it's a binary,
+ * library, or both (based on the presence of src/main.rs and src/lib.rs).
+ */
 async function readCrateInfo(root, relPath) {
   const cargoToml = await readText(path.join(root, relPath, 'Cargo.toml'));
+  const kind = await detectCrateKind(root, relPath);
+
   return {
     path: relPath,
     name: (cargoToml && extractTomlField(cargoToml, 'name')) ?? relPath,
     description: cargoToml ? extractTomlField(cargoToml, 'description') : null,
+    frameworks: cargoToml ? detectRustFrameworks(cargoToml) : [],
+    kind,
   };
 }
 

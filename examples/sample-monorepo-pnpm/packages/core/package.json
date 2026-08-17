@@ -1,5 +1,11 @@
 {
   "name": "@sample/core",
   "version": "1.0.0",
-  "description": "Core utilities package."
+  "description": "Core utilities package.",
+  "devDependencies": {
+    "vitest": "^2.0.0"
+  },
+  "scripts": {
+    "test": "vitest run"
+  }
 }

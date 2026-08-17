@@ -6,7 +6,7 @@ import { scanProject } from '../src/scanner.js';
 import { buildTemplate } from '../src/template.js';
 import { enhanceWithAI } from '../src/ai.js';
 import { writeOutput } from '../src/writer.js';
-import { computeMetadataHash, buildMarker } from '../src/hash.js';
+import { computeMetadataHash, buildMarker, buildSnapshotMarker } from '../src/hash.js';
 import { checkUpToDate } from '../src/check.js';
 
 const program = new Command();
@@ -36,12 +36,19 @@ program
       }
 
       const metadata = await scanProject(root);
-      const hash = computeMetadataHash(metadata);
 
       if (options.check) {
-        const result = await checkUpToDate(root, hash);
+        const result = await checkUpToDate(root, metadata);
         if (!result.upToDate) {
           console.error(`[agentsmd] ${result.reason}`);
+          if (result.diff.length) {
+            console.error('');
+            console.error('Detected changes:');
+            for (const line of result.diff) {
+              console.error(line);
+            }
+          }
+          console.error('');
           console.error('Run `agentsmd --force` to regenerate it.');
           process.exitCode = 1;
           return;
@@ -60,7 +67,8 @@ program
         }
       }
 
-      const finalContent = `${content.trimEnd()}\n\n${buildMarker(hash)}\n`;
+      const hash = computeMetadataHash(metadata);
+      const finalContent = `${content.trimEnd()}\n\n${buildMarker(hash)}\n${buildSnapshotMarker(metadata)}\n`;
       await writeOutput(root, finalContent, options);
     } catch (err) {
       console.error(`[agentsmd] Failed to generate AGENTS.md: ${err.message}`);
